@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHARAFI PC CONTROL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fc;color:#24304a;font-family:"Segoe UI",Arial,sans-serif}
+.app{display:flex;min-height:100vh}
+aside{width:230px;background:#fff;padding:25px 16px;box-shadow:2px 0 15px #172b4d10}
+.logo{font-size:23px;font-weight:900;color:#3478ef;margin:5px 8px 35px}
+.logo small{display:block;color:#9b63df;font-size:11px;letter-spacing:2px}
+nav button{width:100%;border:0;background:transparent;text-align:left;padding:14px;border-radius:10px;margin-bottom:6px;color:#59677f;font-size:14px;cursor:pointer}
+nav button:hover,nav button.active{background:#eaf1ff;color:#3478ef}
+main{flex:1;padding:30px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:12px}
+h1{font-size:27px;margin:0}
+.muted{color:#8793a8;font-size:13px}
+.avatar{background:linear-gradient(135deg,#4285f4,#a56be8);color:white;border-radius:50%;padding:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.card{background:white;border-radius:17px;padding:20px;box-shadow:0 5px 20px #233b6610}
+.card .icon{font-size:29px;margin-bottom:15px}
+.card h3{margin:5px 0;font-size:16px}
+.value{font-size:24px;font-weight:800;margin:12px 0}
+.blue{border-top:4px solid #4385f5}
+.purple{border-top:4px solid #a56be8}
+.cyan{border-top:4px solid #19b9c9}
+.orange{border-top:4px solid #ff9e43}
+.green{border-top:4px solid #30b879}
+button.action{background:#3478ef;color:white;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:600}
+button.action:hover{filter:brightness(.93)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.panel{background:white;border-radius:17px;padding:22px;margin-top:20px;box-shadow:0 5px 20px #233b6610}
+#status{color:#3478ef;font-size:13px;margin-top:12px}
+.progress{height:8px;background:#edf0f7;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,#4285f4,#9b63df);width:0}
+footer{padding:25px;text-align:center;color:#a1aabc;font-size:12px}
+@media(max-width:700px){aside{width:65px;padding:15px 5px}.logo{font-size:12px}nav button{font-size:0;text-align:center;padding:13px}nav button::first-letter{font-size:19px}main{padding:16px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo">CHARAFI<small>PC CONTROL</small></div>
+<nav>
+<button class="active">🏠 Inicio</button>
+<button onclick="openPC('calculator')">🧮 Calculadora</button>
+<button onclick="openPC('notepad')">📝 Bloc de notas</button>
+<button onclick="openPC('explorer')">📁 Archivos</button>
+<button onclick="openPC('settings')">⚙️ Configuración</button>
+</nav>
+</aside>
+<main>
+<header>
+<div>
+<h1>Panel de control</h1>
+<p class="muted">Bienvenido a CHARAFI PC CONTROL ROYAL</p>
+</div>
+<div class="avatar">C</div>
+</header>
+
+<div class="grid">
+<div class="card blue">
+<div class="icon">💻</div><h3>Procesador</h3>
+<div class="value" id="cpu">--</div>
+<div class="muted">Núcleos disponibles</div>
+</div>
+<div class="card purple">
+<div class="icon">🧠</div><h3>Memoria RAM</h3>
+<div class="value" id="ram">--</div>
+<div class="progress"><div class="bar" id="rambar"></div></div>
+</div>
+<div class="card cyan">
+<div class="icon">🪟</div><h3>Windows</h3>
+<div class="value" id="windows">--</div>
+<div class="muted">Sistema operativo</div>
+</div>
+<div class="card orange">
+<div class="icon">🕒</div><h3>Hora local</h3>
+<div class="value" id="clock">--:--</div>
+<div class="muted" id="date"></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>⚡ Acciones rápidas</h2>
+<p class="muted">Herramientas de tu ordenador</p>
+<div class="actions">
+<button class="action" onclick="openPC('calculator')">🧮 Calculadora</button>
+<button class="action" onclick="openPC('notepad')">📝 Notas</button>
+<button class="action" onclick="openPC('explorer')">📁 Explorador</button>
+<button class="action" onclick="openPC('settings')">⚙️ Ajustes</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>🧹 Mantenimiento</h2>
+<p class="muted">Limpieza de archivos temporales de Windows.</p>
+<button class="action" onclick="cleanPC()">Iniciar limpieza</button>
+<p id="status">Sistema preparado.</p>
+</div>
+
+<div class="panel">
+<h2>📋 Información del equipo</h2>
+<p id="details" class="muted">Cargando información...</p>
+<button class="action" onclick="loadSystem()">Actualizar información</button>
+</div>
+<footer>CHARAFI PC CONTROL • ROYAL EDITION</footer>
+</main>
+</div>
+
+<script>
+async function openPC(name){
+try{
+await window.charafi.openApp(name);
+}catch(e){alert("No se pudo abrir la aplicación: "+e.message)}
+}
+async function loadSystem(){
+try{
+const s=await window.charafi.getSystemInfo();
+document.getElementById("cpu").textContent=s.cpus+" núcleos";
+document.getElementById("windows").textContent=s.release;
+const used=s.totalMemory-s.freeMemory;
+const percent=used/s.totalMemory*100;
+document.getElementById("ram").textContent=(used/1073741824).toFixed(1)+" / "+(s.totalMemory/1073741824).toFixed(1)+" GB";
+document.getElementById("rambar").style.width=percent+"%";
+document.getElementById("details").textContent=
+"Equipo: "+s.hostname+" | Arquitectura: "+s.arch+" | Memoria usada: "+percent.toFixed(1)+"%";
+}catch(e){
+document.getElementById("status").textContent="Abre la aplicación mediante Electron para conectar Windows.";
+}
+}
+async function cleanPC(){
+if(!confirm("¿Quieres intentar limpiar archivos temporales?"))return;
+document.getElementById("status").textContent="Limpiando...";
+try{
+const result=await window.charafi.cleanTemp();
+document.getElementById("status").textContent=result.message;
+}catch(e){
+document.getElementById("status").textContent="Error de limpieza.";
+}
+}
+function updateClock(){
+const d=new Date();
+document.getElementById("clock").textContent=d.toLocaleTimeString("es-ES");
+document.getElementById("date").textContent=d.toLocaleDateString("es-ES");
+}
+updateClock();
+setInterval(updateClock,1000);
+loadSystem();
+setInterval(loadSystem,10000);
+</script>
+</body>
+</html>
