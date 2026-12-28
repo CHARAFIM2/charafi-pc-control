@@ -1,0 +1,22 @@
+{
+  "name": "charafi-pc-control",
+  "version": "1.0.0",
+  "description": "CHARAFI PC CONTROL",
+  "main": "main.cjs",
+  "author": "CHARAFI",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.charafi.pccontrol",
+    "productName": "CHARAFI PC CONTROL",
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
